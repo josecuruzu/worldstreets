@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Ciudad;
 use App\Models\Pais;
 use App\Models\Provincia;
+use App\Support\Guias;
 use App\Support\Idioma;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
@@ -57,6 +58,11 @@ class SitemapController extends Controller
             ->map(fn (string $url) => route('sitemap.pais', $url))
             ->prepend(route('sitemap.lugares'));
 
+        // Solo si hay guías publicadas: un sitemap vacío es una petición perdida.
+        if (Guias::publicadas() !== []) {
+            $mapas->push(route('sitemap.guias'));
+        }
+
         return $this->xml(view('sitemaps.indice', ['mapas' => $mapas]));
     }
 
@@ -92,6 +98,22 @@ class SitemapController extends Controller
                 ->merge($this->regionesDesconocidas())
                 ->values();
         });
+
+        return $this->xml(view('sitemaps.urls', ['urls' => $urls]));
+    }
+
+    /**
+     * Las guías de direcciones publicadas, más su índice.
+     */
+    public function guias(): Response
+    {
+        $slugs = array_keys(Guias::publicadas());
+
+        abort_if($slugs === [], 404);
+
+        $urls = collect($slugs)
+            ->map(fn (string $slug) => route('guia', $slug))
+            ->prepend(route('guias'));
 
         return $this->xml(view('sitemaps.urls', ['urls' => $urls]));
     }

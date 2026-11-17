@@ -29,6 +29,7 @@
 
 use App\Http\Controllers\BuscadorController;
 use App\Http\Controllers\CompartirController;
+use App\Http\Controllers\GuiasController;
 use App\Http\Controllers\LegadoController;
 use App\Http\Controllers\LugaresController;
 use App\Http\Controllers\SitemapController;
@@ -43,6 +44,7 @@ use Illuminate\Support\Facades\Route;
 */
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/sitemaps/lugares.xml', [SitemapController::class, 'lugares'])->name('sitemap.lugares');
+Route::get('/sitemaps/guias.xml', [SitemapController::class, 'guias'])->name('sitemap.guias');
 Route::get('/sitemaps/{pais}.xml', [SitemapController::class, 'pais'])
     ->where('pais', '[a-z0-9-]+')
     ->name('sitemap.pais');
@@ -52,6 +54,16 @@ Route::get('/sitemaps/{pais}.xml', [SitemapController::class, 'pais'])
 | captura cualquier segmento suelto, incluido `about`.
 */
 Route::view('/about', 'about')->name('about');
+
+/*
+| Guías de direcciones por país. `/guias/{slug}` tiene forma de
+| `/{pais}/{provincia}`, así que va antes de las fichas. Una guía en borrador
+| responde 404: ver `App\Support\Guias::publicada()`.
+*/
+Route::get('/guias', [GuiasController::class, 'index'])->name('guias');
+Route::get('/guias/{slug}', [GuiasController::class, 'show'])
+    ->where('slug', '[a-z0-9-]+')
+    ->name('guia');
 
 // El sitio viejo publicaba `sitemaps.xml`; Google ya lo conoce.
 Route::get('/sitemaps.xml', fn () => redirect()->route('sitemap', [], 301));
